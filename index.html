@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>绘境 · 游戏美术图鉴</title><meta name="description" content="探索 120 种游戏美术风格，浏览 480 款游戏的 1,440 张参考图。按题材、色彩和氛围筛选，定制 AI 游戏开发提示词。">
 <link rel="canonical" href="https://aliens32.github.io/game-art-atlas/"><meta property="og:title" content="绘境 · 游戏美术图鉴"><meta property="og:description" content="120 种美术风格，480 款游戏，1,440 张参考图。"><meta property="og:image" content="https://aliens32.github.io/game-art-atlas/images/05A.webp">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="atlas.css?v=aaa1f6ed61">
-<script defer src="catalog.js"></script><script defer src="app.js?v=b058c8be94"></script></head>
+<script defer src="catalog.js"></script><script defer src="app.js?v=8d9af788e9"></script></head>
 <body><div class="wrap"><header>
 <button class="logo" data-go="atlas" aria-label="绘境首页"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 21C2 10 10 2 21 2v19H2ZM23 2c8 1 14 8 15 15L23 21ZM2 23h19v15zm21 0L38 19c0 10-6 17-15 19z" fill="currentColor"/></svg><b>绘境</b><span>GAME ART<br>ATLAS</span></button>
 <nav><button data-go="atlas">风格图鉴</button><button id="home" data-go="games">游戏索引</button><button data-go="work">提示词工坊</button></nav>
@@ -14,7 +14,7 @@
 <div class="libbar" hidden id="bar"><button id="pack" class="btn primary">导出素材库 ZIP</button><button class="btn" id="copy">复制选图清单</button><button class="btn" id="restore">导入收藏</button><input type="file" accept=".json,application/json" hidden id="file"><span class="sub">导出包含图片、色板和笔记。恢复时，选择解压后的「收藏.json」。</span><textarea hidden id="selection" readonly rows="4"></textarea></div>
 <div class="summary"><span id="number"></span><div class="control"><button id="clear">重置筛选</button><label id="allLabel"><input type="checkbox" id="all"> 展开全部图片</label></div></div>
 <main id="grid"></main></section><section id="single" hidden></section><section id="work" hidden></section>
-<footer><div class="flex"><b>绘境　/　游戏美术图鉴</b><span>截图来自 Steam 商店，版权归各权利人所有。</span></div></footer></div>
+<footer><div class="flex"><b>绘境　/　游戏美术图鉴</b><span><a href="https://github.com/ALIENS32/game-art-atlas/blob/main/LICENSE">代码 MIT</a>　·　<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">原创内容 CC BY 4.0</a>　·　<a href="https://github.com/ALIENS32/game-art-atlas/blob/main/NOTICE.md">署名与图源</a></span></div><p>© 2026 ALIENS32　截图来自 Steam 商店，版权归各权利人所有。</p></footer></div>
 <button class="back" id="top" hidden aria-label="回到顶部">↑</button><dialog id="detail" aria-label="查看大图及美术分析"></dialog><dialog id="zoom" aria-label="查看大图"><button class="x">关闭 ×</button><img alt=""></dialog>
 <dialog id="guide" aria-label="选图指南"><div class="head"><h2>怎么挑到真正喜欢的风格</h2><button class="x" aria-label="关闭">×</button></div>
 <p class="sub">点击编号打开参考图，试着从这四个角度比较。</p>

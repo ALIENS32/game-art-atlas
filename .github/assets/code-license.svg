@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="83" height="22" viewBox="0 0 83 22" role="img" aria-label="Code · MIT">
+  <title>Code · MIT</title>
+  <path fill="#414541" d="M0 0h45v22H0z"/>
+  <path fill="#367a58" d="M45 0H83v22H45z"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="22.5" y="15">Code</text><text x="64" y="15">MIT</text>
+  </g>
+</svg>

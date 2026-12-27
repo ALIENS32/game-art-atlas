@@ -9,6 +9,11 @@
 
 <p align="center">120 art styles · 480 games · 1,440 reference images · 240 development prompts</p>
 
+<p align="center">
+  <a href="LICENSE"><img src=".github/assets/code-license.svg" alt="Code · MIT"></a>
+  <a href="LICENSE-CONTENT"><img src=".github/assets/content-license.svg" alt="Original content · CC BY 4.0"></a>
+</p>
+
 ## What makes a game instantly recognizable?
 
 In *Firewatch*, distant trees lose their edges in the sunset. In *Hollow Knight*, a white mask stands out in a dark forest. Both scenes answer the same question. Where should the player look first?
@@ -112,4 +117,8 @@ Suggest a game with an official source and a detail worth studying. For correcti
 
 [Suggest a game](https://github.com/ALIENS32/game-art-atlas/issues/new?template=game.yml) · [Report an issue](https://github.com/ALIENS32/game-art-atlas/issues/new?template=report.yml) · [Contributing](CONTRIBUTING.md)
 
-Screenshots come from publisher galleries on Steam and belong to their respective rights holders. Each image links to its source and store page. See [sources and usage](NOTICE.md).
+## Licenses
+
+The website code is available under [MIT](LICENSE). Original art analysis and development prompts are available under [CC BY 4.0](LICENSE-CONTENT).
+
+The Game Art Atlas brand and logo, game screenshots and third-party artwork are excluded from both licenses. Each screenshot links to its source and Steam store page. See [licensing details and an example credit](NOTICE.md#english).

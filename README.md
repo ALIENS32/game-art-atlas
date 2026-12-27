@@ -9,6 +9,11 @@
 
 <p align="center">120 种美术风格　·　480 款游戏　·　1,440 张参考图　·　240 套开发提示词</p>
 
+<p align="center">
+  <a href="LICENSE"><img src=".github/assets/code-license.svg" alt="代码 · MIT"></a>
+  <a href="LICENSE-CONTENT"><img src=".github/assets/content-license.svg" alt="原创内容 · CC BY 4.0"></a>
+</p>
+
 ## 一款游戏的画面，为什么让人过目不忘？
 
 《看火人》里，树林越远，树干的边缘就越模糊。《空洞骑士》里，主角的白色面具在幽暗的背景前格外醒目。两幅画面用了不同的手法，却在解决同一个问题——玩家第一眼该看向哪里？
@@ -112,4 +117,8 @@ python -m http.server 8000 --bind 127.0.0.1
 
 [推荐游戏](https://github.com/ALIENS32/game-art-atlas/issues/new?template=game.yml) · [报告问题](https://github.com/ALIENS32/game-art-atlas/issues/new?template=report.yml) · [贡献指南](CONTRIBUTING.md)
 
-截图来自 Steam 商店的发行商图集，版权归各权利人所有。每张大图均附商店和原始图源链接。详见[资料来源与使用范围](NOTICE.md)。
+## 许可与署名
+
+网站代码采用 [MIT](LICENSE) 许可。原创美术分析和开发提示词采用 [CC BY 4.0](LICENSE-CONTENT) 许可。
+
+绘境品牌与 Logo、游戏截图及第三方作品不在上述授权范围内。每张大图附原始图源和 Steam 商店链接。详见[授权范围与署名示例](NOTICE.md)。

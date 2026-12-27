@@ -21,3 +21,9 @@
 [Suggest a game](https://github.com/ALIENS32/game-art-atlas/issues/new?template=game.yml) with an official link and one visual detail worth comparing. For [corrections and bugs](https://github.com/ALIENS32/game-art-atlas/issues/new?template=report.yml), include the style URL or screenshot ID, a source or reproduction steps, and the expected result. English submissions are welcome.
 
 For a pull request, branch from `main`, [preview locally](README.en.md#run-locally) and keep the change focused. Preserve existing IDs so saved collections continue to work. Check matching WebP files in `images/` and `thumbs/` and document the source and permissions for new artwork. Test affected flows on desktop and mobile. Update cache parameters for changed site assets and check both READMEs when editing documentation.
+
+## 贡献与许可 · Licensing
+
+请仅提交你有权贡献的材料。提交前请核对[授权范围](NOTICE.md)。网站代码采用 [MIT](LICENSE)，原创图鉴分析与提示词采用 [CC BY 4.0](LICENSE-CONTENT)。引用或改编他人内容时，请附上原作者、来源、许可和修改说明。
+
+Please contribute only material you have the right to share under the [applicable terms](NOTICE.md#english). Code uses [MIT](LICENSE). Original analysis and prompts use [CC BY 4.0](LICENSE-CONTENT). Credit third-party sources and identify their licenses and any modifications.
