@@ -18,9 +18,11 @@ async function bytes(c){
 }
 let packing=false;
 const io=new IntersectionObserver(entries=>{for(let e of entries)if(e.isIntersecting){let el=e.target;el.src=thumb(el.dataset.src);io.unobserve(el)}},{rootMargin:'600px'});
-function counts(){let n=liked().length;$('qty').textContent=n;$('pack').disabled=packing||!n;$('copy').disabled=!n;$('selection').hidden=true}
+function counts(){let n=liked().length;$('qty').textContent=n;$('pack').disabled=packing||!n;$('copy').disabled=!n;$('selection').hidden=true;
+ const blank=lib&&!n;
+ $('bar').hidden=!lib||blank;
+ for(const sel of ['.titlebar .tools','#gamepage .summary','#intro'])document.querySelector(sel).hidden=blank}
 
-$('evidence').textContent='共 480 款游戏。美术奖项、提名、荣誉提及、玩家票选和媒体评论均单独标明。另有 '+games.filter(g=>g.kind==='选例').length+' 款为编辑选例，按视觉手法补充，未归入奖项。';
 function tabs(){$('groupAt').innerHTML='<option value="">全部风格</option>'+styles.map(z=>'<option '+(z.title===group?'selected':'')+'>'+z.title+'</option>').join('')}
 $('groupAt').onchange=e=>{group=e.target.value;render()};
 function card(s,multi){
@@ -39,13 +41,14 @@ function render(){
  $('allLabel').hidden=lib||!!type;$('number').textContent=ng+' 款游戏　/　'+list.length+' 张图'+(lib?'　·　已收藏':'');
  $('clear').hidden=!q&&!type&&!group&&!kind&&!$('all').checked;
  let use=multi?games.map(g=>list.find(s=>s.code===selected[g.id])||list.find(s=>s.code.slice(0,-1)===g.id)).filter(Boolean):list;
- io.disconnect();$('grid').innerHTML=use.map(s=>card(s,multi)).join('')||'<div class="empty"><strong>'+(lib&&!liked().length?'还没有收藏':'没有匹配的画面')+'</strong><p>'+(lib&&!liked().length?'在图片下方点心形，或从已有收藏导入。':'试试更短的关键词，或清除当前分类。')+'</p><button class="btn" id="retry">'+(lib&&!liked().length?'去选图':'清除筛选')+'</button></div>';
+ io.disconnect();$('grid').innerHTML=use.map(s=>card(s,multi)).join('')||'<div class="empty"><strong>'+(lib&&!liked().length?'还没有收藏':'没有匹配的画面')+'</strong><p>'+(lib&&!liked().length?'点击图片下方的心形，把喜欢的画面和笔记收到这里。':'试试更短的关键词，或清除当前分类。')+'</p><button class="btn" id="retry">'+(lib&&!liked().length?'去选图':'清除筛选')+'</button>'+(lib&&!liked().length?'<button class="btn" id="importFirst">导入收藏</button>':'')+'</div>';
  $('grid').querySelectorAll('img').forEach(el=>io.observe(el));
+ if($('importFirst'))$('importFirst').onclick=()=>$('file').click();
  if($('retry'))$('retry').onclick=()=>lib&&!liked().length?go('games'):reset();
 }
 function reset(){group='';$('find').value=$('type').value=$('level').value='';$('all').checked=false;selected={};render()}
 
-function mode(v){lib=v;$('bar').hidden=!lib;$('heading').textContent=v?'我的收藏':'游戏索引';$('intro').textContent=v?'收藏保存在当前浏览器。可导入旧版收藏，或把选图、笔记和来源打包带走。':'每款精选 3 张画面。点击图片看分析，切换 A / B / C 浏览同款游戏的不同画面。';reset()}
+function mode(v){lib=v;$('bar').hidden=!lib;$('heading').textContent=v?'我的收藏':'游戏索引';$('intro').textContent=v?'收藏保存在当前浏览器。换设备前，请先导出备份。':'点击图片查看美术分析，切换 A / B / C 对比同款游戏的三张截图。';reset()}
 $('manual').onclick=()=>$('guide').showModal();$('clear').onclick=reset;
 $('find').oninput=render;for(let id of ['type','level','all'])$(id).onchange=render;
 $('grid').onclick=e=>{let b=e.target.closest('button');if(!b)return;let {open,save,next}=b.dataset;if(open)show(open);if(save){let like=!pick(save).like;patch(save,{like});if(lib)render();else{b.setAttribute('aria-pressed',like);b.title=like?'取消收藏':'收藏本图';b.closest('article').querySelector('.chosen')?.classList.toggle('yes',like)}flash((like?'已收藏 ':'已移除 ')+save)}if(next){selected[next.slice(0,-1)]=next;let a=b.closest('article');a.outerHTML=card(photoMap.get(next),true);let el=$('grid').querySelector('[data-code="'+next+'"] img');el.src=thumb(next)}};
@@ -54,7 +57,7 @@ function flip(d){let i=sequence.indexOf(current);if(i<0){sequence=allShots.map(s
 function draw(){
  let c=current,g=gameOf(c),s=photoMap.get(c),v=pick(c),dlg=$('detail'),all=g.shots.every(s=>pick(s.code).like);
  let source=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+esc(label)+' ↗</a>';
- if(dlg.contains($('toast')))document.body.append($('toast'));dlg.innerHTML='<div class="picture"><div class="arrows"><span>'+c+' &nbsp; '+s.size+'</span><div><button id="bigger">放大</button><a href="'+img(c)+'" download="'+c+'_'+g.name+'.webp">保存图片</a><button class="x" aria-label="关闭">×</button></div></div><button class="view" id="view" aria-label="放大图片"><img src="'+img(c)+'" alt="'+s.label+'"></button><div class="film"><button class="arr" id="prev" aria-label="上一张">←</button>'+g.shots.map(p=>'<button class="frame" data-frame="'+p.code+'" title="'+p.label+'" aria-pressed="'+(p.code===c)+'"><img src="'+thumb(p.code)+'" alt="'+p.label+'"><span>'+p.code+'</span></button>').join('')+'<button class="arr" id="next" aria-label="下一张">→</button></div></div><aside><div class="kicker"><b class="num">'+c+'</b>'+g.style+'　/　'+s.label+'</div><h2>'+g.name+'</h2><div class="sub">'+esc(g.en)+' · '+esc(g.dev)+'</div><div class="actions"><button class="btn '+(v.like?'on':'dark')+'" id="heart">'+(v.like?'♥ 已收藏':'♡ 收藏本图')+'</button><button class="btn" id="set" '+(all?'disabled':'')+'>'+(all?'整组已收':'收藏整组')+'</button></div><div class="pills">'+topics.map(t=>'<button data-topic="'+t+'" aria-pressed="'+v.tags.includes(t)+'">'+t+'</button>').join('')+'</div><textarea id="note" class="notes" maxlength="1200" placeholder="喜欢或想避开的细节，填写后自动收藏" aria-label="收藏备注">'+esc(v.note)+'</textarea><div class="colors"><div class="flex sub"><span>画面取色</span><span id="hex">点击复制色值</span></div><div class="swatches">'+s.colors.map(x=>'<button data-hex="'+x+'" style="background:'+x+'" title="'+x+'" aria-label="复制 '+x+'"></button>').join('')+'</div></div><div class="shotLabels">'+[g.topic,g.extra,atmos[g.sid-1],...s.moods,s.ui].filter(Boolean).join(' · ')+'</div><div class="dlgo"><button data-style="'+g.sid+'">'+g.group+' ↗</button><button data-work="'+g.sid+'">开发提示词 →</button></div><p class="para">'+g.study+'</p><div class="apply"><b>试一试</b>'+g.action+'</div><div class="links">'+(g.kind==='选例'?'编辑选例 · 视觉手法补充':source(g.link,g.credit))+'<br>'+source(g.store,'Steam 商店')+source(s.url,'原始图源')+'</div></aside>';
+ if(dlg.contains($('toast')))document.body.append($('toast'));dlg.innerHTML='<div class="picture"><div class="arrows"><span>'+c+' &nbsp; '+s.size+'</span><div><button id="bigger">放大</button><a href="'+img(c)+'" download="'+c+'_'+g.name+'.webp">保存图片</a><button class="x" aria-label="关闭">×</button></div></div><button class="view" id="view" aria-label="放大图片"><img src="'+img(c)+'" alt="'+s.label+'"></button><div class="film"><button class="arr" id="prev" aria-label="上一张">←</button>'+g.shots.map(p=>'<button class="frame" data-frame="'+p.code+'" title="'+p.label+'" aria-pressed="'+(p.code===c)+'"><img src="'+thumb(p.code)+'" alt="'+p.label+'"><span>'+p.code+'</span></button>').join('')+'<button class="arr" id="next" aria-label="下一张">→</button></div></div><aside><div class="kicker"><b class="num">'+c+'</b>'+g.style+'　/　'+s.label+'</div><h2>'+g.name+'</h2><div class="sub">'+esc(g.en)+' · '+esc(g.dev)+'</div><div class="actions"><button class="btn '+(v.like?'on':'dark')+'" id="heart">'+(v.like?'♥ 已收藏':'♡ 收藏本图')+'</button><button class="btn" id="set" '+(all?'disabled':'')+'>'+(all?'整组已收':'收藏整组')+'</button></div><div class="pills">'+topics.map(t=>'<button data-topic="'+t+'" aria-pressed="'+v.tags.includes(t)+'">'+t+'</button>').join('')+'</div><textarea id="note" class="notes" maxlength="1200" placeholder="喜欢或想避开的细节，填写后自动收藏" aria-label="收藏备注">'+esc(v.note)+'</textarea><div class="colors"><div class="flex sub"><span>画面取色</span><span id="hex">点击复制色值</span></div><div class="swatches">'+s.colors.map(x=>'<button data-hex="'+x+'" style="background:'+x+'" title="'+x+'" aria-label="复制 '+x+'"></button>').join('')+'</div></div><div class="shotLabels">'+[g.topic,g.extra,atmos[g.sid-1],...s.moods,s.ui].filter(Boolean).join(' · ')+'</div><div class="dlgo"><button data-style="'+g.sid+'">'+g.group+' ↗</button><button data-work="'+g.sid+'">开发提示词 →</button></div><p class="para">'+g.study+'</p><div class="apply"><b>试一试</b>'+g.action+'</div><div class="links">'+(g.kind==='选例'?'编辑精选':source(g.link,g.credit))+'<br>'+source(g.store,'Steam 商店')+source(s.url,'原始图源')+'</div></aside>';
  dlg.scrollTop=0;
  $('note').oninput=e=>{patch(c,{note:e.target.value,like:true});heartState()};
  $('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);
@@ -82,7 +85,7 @@ const engines={
  'Unreal Engine':'先查项目的光照、曝光、材质和界面体系。用材质实例组织可变参数，在实机视角核对明暗适应、碰撞和性能。',
  '其他或自研':'沿用指定工具的渲染、资源与构建约定。将视觉参数集中管理，说明接入路径和验证方法。'
 };
-const fields=[['focusTags','参考条件','如，冷色夜景、极简界面'],['idea','游戏与核心玩法','例如，横版探索，借潮汐穿过遗迹'],['theme','世界观与气氛','例如，被海水淹没的古代观测站'],['camera','镜头与视角','例如，2D 侧视，镜头偏向前进方向'],['platform','目标设备与限制','例如，桌面与手机横屏，照顾低配置设备'],['assets','素材与技术条件','可用图集、字体、模型或其他限制'],['keep','必须保留','例如，移动手感、碰撞框、关卡布局'],['issue','现有画面的问题','例如，角色被背景淹没，攻击预警看不见'],['scope','允许修改的范围','例如，只调整环境、界面和受击反馈']];
+const fields=[['focusTags','参考条件','冷色夜景、极简界面'],['idea','游戏与核心玩法','横版探索，借潮汐穿过遗迹'],['theme','世界观与气氛','被海水淹没的古代观测站'],['camera','镜头与视角','2D 侧视，镜头偏向前进方向'],['platform','目标设备与限制','桌面与手机横屏，照顾低配置设备'],['assets','素材与技术条件','可用图集、字体、模型或其他限制'],['keep','必须保留','移动手感、碰撞框、关卡布局'],['issue','现有画面的问题','角色被背景淹没，攻击预警看不见'],['scope','允许修改的范围','只调整环境、界面和受击反馈']];
 let settings={};const formKey='game-art-atlas-form-v2';try{settings=JSON.parse(localStorage.getItem(formKey))||{}}catch{}
 if(!Object.keys(engines).includes(settings.engine))settings.engine='自动识别';
 let task=0,phase=-1,ws=1;
@@ -95,7 +98,7 @@ function compose(z,t,k,params){
  (t&&k===0?'请担任游戏美术总监。本轮只分析现状并提出可验证的改动计划，保留源文件。':'请担任游戏美术总监与开发者。在当前工程里落实本轮的视觉任务，交付可运行、可检查的原创结果。')+'先阅读项目说明、已有资源和本轮要求。',
  t?'先复现最典型的问题，保留修改前的同机位画面。只改视觉呈现及其必要接入，默认保留玩法、数值、碰撞、输入、镜头控制、存档格式和关卡布局。可复用的资产与代码优先沿用，避免覆盖无关修改。':k>0?'衔接已有的最小可玩场景，只处理本阶段范围，保留其他阶段的决定和已有输入行为。':'在独立的新项目或明确指定的空白区域建立最小可玩场景，先实现一次完整的核心操作和玩家反馈。对已有工作保持隔离。不要用静态效果图或只含菜单的页面代替运行结果。',
  '', '## 项目条件',...entries,
- ...(!t&&k<=0&&!entries.length?['备用玩法｜仅在对话和工程均未指定玩法时，采用这个原创小场景。'+z.seed,'用一次明确的开始操作、可辨认的完成反馈和重新尝试的入口把它做成可玩的短流程。']:[]),'引擎｜'+engine, engines[engine]||engines['自动识别'],
+ ...(!t&&k<=0&&!entries.length?['示例玩法｜仅在对话和工程均未指定玩法时，采用这个原创小场景。'+z.seed,'用一次明确的开始操作、可辨认的完成反馈和重新尝试的入口把它做成可玩的短流程。']:[]),'引擎｜'+engine, engines[engine]||engines['自动识别'],
  '项目中已明确的玩法、视角和保留项优先。以下镜头与造型是视觉建议，遇到冲突时转换为适合本项目的表现。缺少非关键资料可说明假设后继续，缺少必要资源时明确列出临时替代项。',
  '', '## 贯穿全程的美术规则',z.desc,
  '配色起点｜'+z.colors.map((h,j)=>z.roles[j]+' '+h).join('，')+'。先在一个代表场景验证可读性，再把色值存为共享参数。根据实际材质、光照和对比度微调，状态还需搭配形状或文字。',
@@ -130,7 +133,7 @@ smallWorkshop.onchange=e=>{if($('formPanel'))$('formPanel').open=!e.matches};
 function workshop(){
  let z=styles[ws-1],p=$('work');
  const expanded=$('formPanel')?.open??!matchMedia('(max-width:760px)').matches;
- p.innerHTML='<div class="sectionIntro"><div><div class="eyebrow">AI DEVELOPMENT　 /　240 套开发指令</div><h1>提示词工坊</h1></div><p class="sub">选好风格和任务即可复制。项目资料只在本机处理。</p></div><div class="bench"><div class="config"><div class="wsImage"><img src="'+img(z.cover)+'" alt="'+z.title+'"><button data-style="'+ws+'">查看风格分析 ↗</button></div><label for="wsStyle">美术风格</label><input id="wsFind" aria-label="搜索风格编号或名称" type="search" placeholder="在 120 种风格中搜索"><select id="wsStyle">'+styles.map(q=>'<option value="'+q.i+'" '+(q.i===ws?'selected':'')+'>'+pad(q.i)+'　'+q.title+'</option>').join('')+'</select><div id="handoff"></div><div class="switch" id="task">'+['从零开发','改造已有游戏'].map((t,i)=>'<button data-ts="'+i+'" aria-pressed="'+(i===task)+'">'+t+'</button>').join('')+'</div><details id="formPanel" '+(expanded?'open':'')+'><summary><b>定制项目</b> <small>选填</small></summary><div class="flex"><span class="sub" id="modeHint"></span><button id="erase">清空填写</button></div><label for="engine">开发环境</label><select id="engine">'+Object.keys(engines).map(k=>'<option '+(settings.engine===k?'selected':'')+'>'+k+'</option>').join('')+'</select><div id="fields">'+fields.filter(([k])=>task||!['issue','scope'].includes(k)).sort((a,b)=>(task?['focusTags','issue','scope','keep','idea','theme','camera','platform','assets']:fields.map(x=>x[0])).indexOf(a[0])-(task?['focusTags','issue','scope','keep','idea','theme','camera','platform','assets']:fields.map(x=>x[0])).indexOf(b[0])).map(([k,label,h])=>'<label for="f_'+k+'">'+label+'</label><input autocomplete="off" maxlength="460" id="f_'+k+'" data-f="'+k+'" placeholder="'+h+'" value="'+esc(settings[k])+'">').join('')+'</div></details></div><div class="output"><div class="flex previewHeading"><h2>开发指令</h2><span class="flag">生成效果未实测</span></div><div class="steps" id="stepNav">'+[-1,0,1,2,3,4,5].map(i=>'<button data-st="'+i+'" aria-pressed="'+(i===phase)+'">'+(i<0?'完整指令':(i+1)+' '+phaseTitle(i,task))+'</button>').join('')+'</div><div class="line outLine"><span class="sub" id="nchar"></span><div class="buttons"><button id="download" class="btn">下载 .md</button><button class="btn primary" id="copyInput">复制完整指令</button></div></div><textarea id="result" spellcheck="false" aria-label="指令预览" readonly></textarea><p class="sub">把文字交给你的 AI 编程助手。分阶段使用时，建议沿用同一项目与对话。</p></div></div>';
+ p.innerHTML='<div class="sectionIntro"><div><div class="eyebrow">AI DEVELOPMENT　 /　240 套开发指令</div><h1>提示词工坊</h1></div><p class="sub">选择风格，填写玩法和开发环境，生成适合你项目的指令。</p></div><div class="bench"><div class="config"><div class="wsImage"><img src="'+img(z.cover)+'" alt="'+z.title+'"><button data-style="'+ws+'">查看风格分析 ↗</button></div><label for="wsStyle">美术风格</label><input id="wsFind" aria-label="搜索风格编号或名称" type="search" placeholder="在 120 种风格中搜索"><select id="wsStyle">'+styles.map(q=>'<option value="'+q.i+'" '+(q.i===ws?'selected':'')+'>'+pad(q.i)+'　'+q.title+'</option>').join('')+'</select><div id="handoff"></div><div class="switch" id="task">'+['从零开发','改造已有游戏'].map((t,i)=>'<button data-ts="'+i+'" aria-pressed="'+(i===task)+'">'+t+'</button>').join('')+'</div><details id="formPanel" '+(expanded?'open':'')+'><summary><b>定制项目</b> <small>选填</small></summary><div class="flex"><span class="sub" id="modeHint"></span><button id="erase">清空填写</button></div><label for="engine">开发环境</label><select id="engine">'+Object.keys(engines).map(k=>'<option '+(settings.engine===k?'selected':'')+'>'+k+'</option>').join('')+'</select><div id="fields">'+fields.filter(([k])=>task||!['issue','scope'].includes(k)).sort((a,b)=>(task?['focusTags','issue','scope','keep','idea','theme','camera','platform','assets']:fields.map(x=>x[0])).indexOf(a[0])-(task?['focusTags','issue','scope','keep','idea','theme','camera','platform','assets']:fields.map(x=>x[0])).indexOf(b[0])).map(([k,label,h])=>'<label for="f_'+k+'">'+label+'</label><input autocomplete="off" maxlength="460" id="f_'+k+'" data-f="'+k+'" placeholder="'+h+'" value="'+esc(settings[k])+'">').join('')+'</div></details></div><div class="output"><div class="flex previewHeading"><h2>开发指令</h2></div><div class="steps" id="stepNav">'+[-1,0,1,2,3,4,5].map(i=>'<button data-st="'+i+'" aria-pressed="'+(i===phase)+'">'+(i<0?'完整指令':(i+1)+' '+phaseTitle(i,task))+'</button>').join('')+'</div><div class="line outLine"><span class="sub" id="nchar"></span><div class="buttons"><button id="download" class="btn">下载 .md</button><button class="btn primary" id="copyInput">复制完整指令</button></div></div><textarea id="result" spellcheck="false" aria-label="指令预览" readonly></textarea><p class="sub">将指令粘贴给 AI 编程助手。分阶段开发时，在同一对话中依次使用。</p></div></div>';
  const hand=selectedText();
  if(hand){
  $('handoff').innerHTML='<div>'+esc(hand)+'</div><button id="useFilters">带入筛选条件 ↘</button>';
@@ -147,7 +150,7 @@ function workshop(){
  $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('result').value],{type:'text/markdown;charset=utf-8'}));a.download=z.title+'_'+(task?'改造':'新建')+'_'+(phase<0?'完整':phaseTitle(phase,task))+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
  refreshText();
 }
-function refreshText(){$('modeHint').textContent=task?'沿用项目现有玩法与约束。':'未填写时，完整指令含备用玩法。';let s=compose(styles[ws-1],task,phase,settings);$('result').value=s;$('nchar').textContent=(phase<0?'全部 6 阶段':'阶段 '+(phase+1)+' / 6')+'　·　'+s.length+' 字符';$('copyInput').textContent=phase<0?'复制完整指令':'复制本阶段'}
+function refreshText(){$('modeHint').textContent=task?'沿用项目现有玩法与约束。':'留空可使用该风格的示例玩法。';let s=compose(styles[ws-1],task,phase,settings);$('result').value=s;$('nchar').textContent=(phase<0?'全部 6 阶段':'阶段 '+(phase+1)+' / 6')+'　·　'+s.length+' 字符';$('copyInput').textContent=phase<0?'复制完整指令':'复制本阶段'}
 
 // ZIP stored entries, UTF-8 names. Everything stays on the device.
 const encoder=new TextEncoder();
@@ -167,7 +170,7 @@ function archive(files){
 function listText(){return liked().map(s=>{let v=pick(s.code);return [s.code,gameOf(s.code).name,s.label,v.tags.join('、'),v.note].filter(Boolean).join(' · ')}).join('\n')}
 $('copy').onclick=async()=>{let v=listText();try{await navigator.clipboard.writeText(v);flash('已复制选图清单')}catch{let el=$('selection');el.hidden=false;el.value=v;el.focus();el.select()}};
 $('restore').onclick=()=>$('file').click();
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text()),v=validated(j.choices);if(j.format!=='GameArtAtlas-1'||!Object.keys(v).length)throw Error();for(let [c,item] of Object.entries(v)){let old=pick(c);patch(c,{like:true,tags:[...new Set([...old.tags,...item.tags])],note:[...new Set([old.note,item.note].filter(Boolean))].join('\n').slice(0,1200)})}reset();flash('已合并收藏')}catch{flash('请选择从本手册导出的「收藏.json」')}finally{e.target.value=''}};
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text()),v=validated(j.choices);if(j.format!=='GameArtAtlas-1'||!Object.keys(v).length)throw Error();for(let [c,item] of Object.entries(v)){let old=pick(c);patch(c,{like:true,tags:[...new Set([...old.tags,...item.tags])],note:[...new Set([old.note,item.note].filter(Boolean))].join('\n').slice(0,1200)})}reset();flash('已合并收藏')}catch{flash('请解压收藏 ZIP，选择其中的「收藏.json」')}finally{e.target.value=''}};
 $('pack').onclick=async()=>{
  if(packing)return;packing=true;let btn=$('pack');btn.disabled=true;btn.textContent='正在整理…';await new Promise(r=>setTimeout(r,50));
  try{
@@ -210,11 +213,9 @@ async function clipboard(s,message,area){
 }
 function renderHero(){
  const z=styles[featured[slide]-1],g=gameOf(z.cover);
- $('hero').innerHTML='<img class="banner" src="'+img(z.cover)+'" alt="'+g.name+' · '+photoMap.get(z.cover).label+'"><div class="heroCopy"><div class="tagLine"><i></i>本期精选 <span> / </span> STYLE '+pad(z.i)+'</div><h2>'+z.title+'</h2><p>'+z.desc+'</p><div class="cta"><button class="btn" data-style="'+z.i+'">探索风格 '+arrow(1)+'</button><button class="btn" data-work="'+z.i+'">开发提示词</button></div></div><div class="rotate"><button data-peek="'+z.cover+'">《'+g.name+'》 ↗</button><div><span>'+pad(slide+1)+' <em>/</em> '+pad(featured.length)+'</span><button data-dir="-1" aria-label="上一张精选">'+arrow(-1)+'</button><button data-dir="1" aria-label="下一张精选">'+arrow(1)+'</button></div></div>';
+ $('hero').innerHTML='<img class="banner" src="'+img(z.cover)+'" alt="'+g.name+' · '+photoMap.get(z.cover).label+'"><div class="heroCopy"><div class="tagLine"><i></i>风格精选 <span> / </span> STYLE '+pad(z.i)+'</div><h2>'+z.title+'</h2><p>'+z.desc+'</p><div class="cta"><button class="btn" data-style="'+z.i+'">探索风格 '+arrow(1)+'</button><button class="btn" data-work="'+z.i+'">开发提示词</button></div></div><div class="rotate"><button data-peek="'+z.cover+'">《'+g.name+'》 ↗</button><div><span>'+pad(slide+1)+' <em>/</em> '+pad(featured.length)+'</span><button data-dir="-1" aria-label="上一张精选">'+arrow(-1)+'</button><button data-dir="1" aria-label="下一张精选">'+arrow(1)+'</button></div></div>';
 }
 const families=['全部','手绘','像素','空间','立体','平面'];
-let recent=false;
-$('newOnes').onclick=()=>{recent=!recent;renderAtlas()};
 const atmos=["诗意","壮阔","神秘","轻快","宁静","压抑","温馨","紧张","宁静","古典","忧郁","压抑","张扬","热烈","诡异","神秘","壮阔","庄严","温馨","紧张","宁静","紧张","诗意","宁静","神秘","热烈","热烈","壮阔","忧郁","紧张","神秘","轻快","压抑","宁静","忧郁","诗意","轻快","宁静","轻快","温馨","轻快","诗意","温馨","轻快","诡异","热烈","张扬","轻快","忧郁","轻快","温馨","壮阔","热烈","壮阔","宁静","轻快","神秘","热烈","紧张","宁静","诡异","神秘","紧张","紧张","热烈","轻快","温馨","张扬","宁静","宁静","忧郁","神秘","古典","古典","紧张","热烈","忧郁","温馨","诡异","轻快","宁静","神秘","温馨","诡异","庄严","庄严","神秘","诗意","神秘","紧张","温馨","热烈","压抑","热烈","宁静","热烈","神秘","紧张","神秘","宁静","古典","古典","诡异","压抑","压抑","神秘","忧郁","宁静","宁静","壮阔","壮阔","壮阔","压抑","热烈","壮阔","古典","壮阔","紧张","紧张","温馨"];
 const facets=[
  ['题材',g=>[g.topic,g.extra].filter(Boolean)],
@@ -227,7 +228,7 @@ const selectedText=()=>active.map((s,i)=>s.size?facets[i][0]+'（'+Array.from(s)
 function paintFilters(){
  const count=active.reduce((k,s)=>k+s.size,0);
  $('fqty').textContent=count||'';
- $('filterPanel').innerHTML=facets.map(([name],i)=>'<div class="facet"><b>'+name+'</b><div>'+options[i].map((v,j)=>'<button data-facet="'+i+'" data-value="'+j+'" aria-pressed="'+active[i].has(v)+'">'+v+'</button>').join('')+'</div></div>').join('')+'<div class="line sub">同一行任选，跨行同时满足。画面明暗与色彩按单张图估算。<button data-fold="1">收起 ↑</button></div>';
+ $('filterPanel').innerHTML=facets.map(([name],i)=>'<div class="facet"><b>'+name+'</b><div>'+options[i].map((v,j)=>'<button data-facet="'+i+'" data-value="'+j+'" aria-pressed="'+active[i].has(v)+'">'+v+'</button>').join('')+'</div></div>').join('')+'<div class="line sub">同一行可多选，不同行的条件需同时满足。<button data-fold="1">收起 ↑</button></div>';
  $('chosenFilters').hidden=!count;
  $('chosenFilters').innerHTML=active.map((s,i)=>Array.from(s).map(v=>'<button data-facet="'+i+'" data-value="'+options[i].indexOf(v)+'">'+v+' ×</button>').join('')).join('')+'<button data-clean="1">清空标签</button>';
 }
@@ -236,7 +237,7 @@ function matchList(){
  const query=$('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
  hits=new Map();
  for(const g of games){
-  let z=styles[g.sid-1];if(recent&&z.i<=24)continue;if(filter!=='全部'&&z.group!==filter)continue;
+  let z=styles[g.sid-1];if(filter!=='全部'&&z.group!==filter)continue;
   let text=[pad(z.i),z.title,z.group,z.mode,z.desc,...z.dims,g.name,g.dev,g.en,g.style,g.id,atmos[z.i-1],g.topic,g.extra].join(' ').toLowerCase();
   let photos=g.shots.filter(s=>{
    if(!active.every((set,i)=>!set.size||facets[i][1](g,s).some(v=>set.has(v))))return false;
@@ -248,7 +249,7 @@ function matchList(){
  return styles.filter(z=>gamesIn(z).some(g=>hits.has(g.id)))
 }
 function renderAtlas(){
- paintFilters();io.disconnect();$('newOnes').setAttribute('aria-pressed',recent);
+ paintFilters();io.disconnect();
  $('cat').innerHTML=families.map(f=>'<button data-family="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('');
  const list=matchList();
  $('total').textContent=list.length+' 种风格　/　'+hits.size+' 款游戏';
@@ -306,9 +307,8 @@ document.addEventListener('click',e=>{
  if(d.dir){slide=(slide+Number(d.dir)+featured.length)%featured.length;renderHero()}
  if(d.fold)$('toggleFilter').click();if(d.facet!==undefined){const i=+d.facet,j=+d.value,val=options[i][j];if(active[i].has(val))active[i].delete(val);else active[i].add(val);renderAtlas()}
  if(d.clean||d.reset){active.forEach(a=>a.clear());if(d.clean)renderAtlas()}
- if(d.family||d.reset){filter=d.family||'全部';if(d.reset){$('search').value='';recent=false}renderAtlas()}
+ if(d.family||d.reset){filter=d.family||'全部';if(d.reset){$('search').value=''}renderAtlas()}
  if(d.color)clipboard(d.color,'已复制 '+d.color);
 });
 window.addEventListener('hashchange',route);
-$('guide').querySelector('h3:nth-of-type(5)').insertAdjacentHTML('beforebegin','<h3>把风格用到游戏里</h3><p>从风格页进入提示词工坊，选择「从零开发」或「改造已有游戏」。可以直接复制整套指令，或填写项目条件后单独复制一个阶段。把希望保留的细节写进项目资料，收藏和笔记不会自动加入提示词。项目资料留在本机，可随时清空。开发指令未做生成效果实测。</p>');
 counts();route();
