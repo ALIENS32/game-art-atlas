@@ -1,0 +1,27 @@
+name: 纠错与反馈 / Report an issue
+description: 反馈资料、图源、网页功能或改进建议。 / Corrections, bugs and suggestions.
+title: "[反馈 / Feedback] "
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型 / Category
+      options:
+        - 资料纠错 / Catalog correction
+        - 网页故障 / Website bug
+        - 图源与权利 / Attribution or rights
+        - 改进建议 / Suggestion
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 相关页面或图片编号 / Link or image ID
+      placeholder: "05A"
+  - type: textarea
+    id: details
+    attributes:
+      label: 具体情况与期望结果 / Details and expected outcome
+      description: 资料更正请附来源。网页故障请写明复现步骤、浏览器和设备。 / Include a source or steps to reproduce, browser and device.
+    validations:
+      required: true

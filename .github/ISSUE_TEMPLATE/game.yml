@@ -1,0 +1,28 @@
+name: 推荐游戏 / Suggest a game
+description: 分享一款值得研究的游戏和具体设计细节。 / Share a visual reference.
+title: "[游戏 / Game] "
+body:
+  - type: input
+    id: game
+    attributes:
+      label: 游戏名称 / Game title
+      description: 如果涉及特定版本，请一并注明。 / Include the edition if relevant.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 官方页面或商店链接 / Official or store URL
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 推荐理由 / What should we study?
+      description: 指出场景、角色或界面中的具体视觉手法。 / Point to a scene, character or interface and describe the technique.
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: 可对照的风格或游戏 / Related style or game
